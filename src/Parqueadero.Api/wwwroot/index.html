@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parqueadero con Zonas y Suscripciones</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado">
+    <div class="barra">
+      <h1>Parqueadero con Zonas y Suscripciones</h1>
+      <div class="sesion" id="sesion-info"></div>
+    </div>
+    <nav aria-label="Secciones principales" id="menu"></nav>
+  </header>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+  <main id="contenido">
+
+    <!-- Ocupación (pública) -->
+    <section id="vista-ocupacion" hidden>
+      <h2 tabindex="-1">Ocupación por zona</h2>
+      <p>Espacio disponible para ocasionales en este momento (descuenta lo ocupado y lo reservado por suscriptores).</p>
+      <p><button type="button" id="actualizar-zonas">Actualizar</button></p>
+      <p id="zonas-estado" class="estado"></p>
+      <div class="tabla-contenedor">
+        <table id="tabla-zonas" hidden>
+          <caption class="solo-lectores">Ocupación por zona</caption>
+          <thead>
+            <tr>
+              <th scope="col">Zona</th><th scope="col">Nivel</th><th scope="col">Capacidad</th>
+              <th scope="col">Ocupado</th><th scope="col">Reservado</th><th scope="col">Disponible</th>
+              <th scope="col">Uso</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Consulta del cliente (pública) -->
+    <section id="vista-consulta" hidden>
+      <h2 tabindex="-1">Consulta para usuarios</h2>
+      <h3>Tarifas</h3>
+      <p id="tarifas-estado" class="estado"></p>
+      <div id="tarifas-contenedor"></div>
+
+      <form id="form-consulta" novalidate>
+        <h3>Consultar mi suscripción e historial</h3>
+        <label for="consulta-documento">Número de documento</label>
+        <input id="consulta-documento" name="documento" required maxlength="20" autocomplete="off">
+        <button type="submit">Consultar</button>
+      </form>
+      <div id="consulta-resultado" aria-live="polite"></div>
+    </section>
+
+    <!-- Inicio de sesión -->
+    <section id="vista-login" hidden>
+      <h2 tabindex="-1">Iniciar sesión</h2>
+      <p>Acceso para el personal del parqueadero (operario, cajero y administrador).</p>
+      <form id="form-login" novalidate class="angosto">
+        <label for="login-usuario">Usuario</label>
+        <input id="login-usuario" name="nombreUsuario" required autocomplete="username">
+        <label for="login-clave">Clave</label>
+        <input id="login-clave" name="clave" type="password" required autocomplete="current-password">
+        <button type="submit">Ingresar</button>
+      </form>
+    </section>
+
+    <!-- Ingreso y salida -->
+    <section id="vista-movimientos" hidden>
+      <h2 tabindex="-1">Ingreso y salida de vehículos</h2>
+
+      <div class="columnas">
+        <form id="form-ingreso" novalidate data-roles="Operario Administrador">
+          <h3>Registrar ingreso</h3>
+          <label for="ingreso-placa">Placa</label>
+          <input id="ingreso-placa" name="placa" required maxlength="10" autocomplete="off">
+          <label for="ingreso-zona">Zona</label>
+          <select id="ingreso-zona" name="zona" required></select>
+          <button type="submit">Registrar ingreso</button>
+        </form>
+
+        <form id="form-salida" novalidate data-roles="Cajero Administrador">
+          <h3>Registrar salida</h3>
+          <label for="salida-placa">Placa</label>
+          <input id="salida-placa" name="placa" required maxlength="10" autocomplete="off">
+          <label for="salida-pago">Forma de pago</label>
+          <select id="salida-pago" name="formaPago" required>
+            <option value="Efectivo">Efectivo</option>
+            <option value="Tarjeta">Tarjeta</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+          <label class="casilla"><input type="checkbox" id="salida-perdido" name="tiquetePerdido"> Tiquete perdido</label>
+          <div id="grupo-documento" hidden>
+            <label for="salida-documento">Documento de quien retira el vehículo</label>
+            <input id="salida-documento" name="documentoRetira" maxlength="20" autocomplete="off">
+          </div>
+          <button type="submit">Registrar salida</button>
+        </form>
+
+        <form id="form-novedad" novalidate>
+          <h3>Reportar novedad</h3>
+          <label for="novedad-placa">Placa (opcional)</label>
+          <input id="novedad-placa" name="placa" maxlength="10" autocomplete="off">
+          <label for="novedad-detalle">Qué ocurrió</label>
+          <input id="novedad-detalle" name="detalle" required maxlength="300">
+          <button type="submit">Reportar</button>
+        </form>
+      </div>
+
+      <h3>Vehículos adentro</h3>
+      <p><button type="button" id="actualizar-tiquetes">Actualizar</button></p>
+      <p id="tiquetes-estado" class="estado"></p>
+      <div class="tabla-contenedor">
+        <table id="tabla-tiquetes" hidden>
+          <caption class="solo-lectores">Vehículos adentro</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tiquete</th><th scope="col">Placa</th><th scope="col">Vehículo</th>
+              <th scope="col">Usuario</th><th scope="col">Zona</th><th scope="col">Ingreso</th>
+              <th scope="col">Estado</th><th scope="col">Valor acumulado</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Usuarios y vehículos -->
+    <section id="vista-registro" hidden>
+      <h2 tabindex="-1">Usuarios y vehículos</h2>
+
+      <div class="columnas">
+        <form id="form-usuario" novalidate>
+          <h3>Registrar usuario</h3>
+          <label for="usuario-documento">Documento</label>
+          <input id="usuario-documento" name="documento" required maxlength="20" autocomplete="off">
+          <label for="usuario-nombre">Nombre</label>
+          <input id="usuario-nombre" name="nombre" required maxlength="80">
+          <label for="usuario-telefono">Teléfono</label>
+          <input id="usuario-telefono" name="telefono" type="tel" maxlength="20">
+          <label for="usuario-tipo">Tipo de usuario</label>
+          <select id="usuario-tipo" name="tipoUsuario" required>
+            <option value="Ocasional">Ocasional</option>
+            <option value="Mensualista">Mensualista</option>
+            <option value="Residente">Residente</option>
+          </select>
+          <button type="submit">Registrar usuario</button>
+        </form>
+
+        <form id="form-vehiculo" novalidate>
+          <h3>Registrar vehículo</h3>
+          <label for="vehiculo-placa">Placa</label>
+          <input id="vehiculo-placa" name="placa" required maxlength="10" autocomplete="off">
+          <label for="vehiculo-tipo">Tipo de vehículo</label>
+          <select id="vehiculo-tipo" name="tipoVehiculo" required>
+            <option value="Automovil">Automóvil</option>
+            <option value="Moto">Moto</option>
+            <option value="Camioneta">Camioneta</option>
+          </select>
+          <label for="vehiculo-propietario">Documento del propietario</label>
+          <input id="vehiculo-propietario" name="documentoPropietario" required maxlength="20" autocomplete="off">
+          <button type="submit">Registrar vehículo</button>
+        </form>
+      </div>
+
+      <h3>Usuarios registrados</h3>
+      <p><button type="button" id="actualizar-usuarios">Actualizar</button></p>
+      <p id="usuarios-estado" class="estado"></p>
+      <div class="tabla-contenedor">
+        <table id="tabla-usuarios" hidden>
+          <caption class="solo-lectores">Usuarios registrados</caption>
+          <thead>
+            <tr>
+              <th scope="col">Documento</th><th scope="col">Nombre</th><th scope="col">Tipo</th>
+              <th scope="col">Placas</th><th scope="col">Suscripción</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Suscripciones -->
+    <section id="vista-suscripciones" hidden>
+      <h2 tabindex="-1">Suscripciones</h2>
+
+      <form id="form-suscripcion" novalidate>
+        <h3>Nueva suscripción o renovación</h3>
+        <label for="susc-documento">Documento del titular</label>
+        <input id="susc-documento" name="documentoTitular" required maxlength="20" autocomplete="off">
+        <label for="susc-zona">Zona asignada</label>
+        <select id="susc-zona" name="zona" required></select>
+        <label for="susc-inicio">Fecha de inicio</label>
+        <input id="susc-inicio" name="fechaInicio" type="date" required>
+        <button type="submit">Registrar suscripción</button>
+      </form>
+
+      <h3>Suscripciones registradas</h3>
+      <p><button type="button" id="actualizar-suscripciones">Actualizar</button></p>
+      <p id="suscripciones-estado" class="estado"></p>
+      <div class="tabla-contenedor">
+        <table id="tabla-suscripciones" hidden>
+          <caption class="solo-lectores">Suscripciones registradas</caption>
+          <thead>
+            <tr>
+              <th scope="col">Titular</th><th scope="col">Tipo</th><th scope="col">Zona</th>
+              <th scope="col">Inicio</th><th scope="col">Fin</th><th scope="col">Estado</th>
+              <th scope="col">Primer periodo</th><th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Cierre de caja -->
+    <section id="vista-caja" hidden>
+      <h2 tabindex="-1">Cierre de caja</h2>
+      <p>Al cerrar el turno, el sistema calcula cuánto efectivo debería tener y lo compara con lo que usted declara.</p>
+      <form id="form-caja" novalidate class="angosto">
+        <div data-roles="Administrador">
+          <label for="caja-cajero">Cajero (usuario)</label>
+          <input id="caja-cajero" name="cajero" maxlength="40">
+        </div>
+        <label for="caja-fecha">Fecha del turno</label>
+        <input id="caja-fecha" name="fecha" type="date" required>
+        <label for="caja-turno">Turno</label>
+        <select id="caja-turno" name="turno" required>
+          <option value="Manana">Mañana (6:00 - 14:00)</option>
+          <option value="Tarde">Tarde (14:00 - 22:00)</option>
+          <option value="Noche">Noche (22:00 - 6:00)</option>
+        </select>
+        <label for="caja-valor">Efectivo declarado (COP)</label>
+        <input id="caja-valor" name="valorDeclarado" type="number" min="0" step="1" required>
+        <button type="submit">Cerrar caja</button>
+      </form>
+      <div id="caja-resultado" aria-live="polite"></div>
+    </section>
+
+    <!-- Administración -->
+    <section id="vista-administracion" hidden>
+      <h2 tabindex="-1">Administración</h2>
+
+      <div class="columnas">
+        <form id="form-anular" novalidate>
+          <h3>Anular tiquete</h3>
+          <p class="ayuda">Para registros erróneos. Libera el espacio y queda en auditoría.</p>
+          <label for="anular-codigo">Código del tiquete</label>
+          <input id="anular-codigo" name="codigo" required maxlength="20" autocomplete="off">
+          <label for="anular-motivo">Motivo</label>
+          <input id="anular-motivo" name="motivo" required maxlength="200">
+          <button type="submit">Anular tiquete</button>
+        </form>
+
+        <form id="form-manual" novalidate>
+          <h3>Autorizar carga manual</h3>
+          <p class="ayuda">Ingreso anotado en papel durante una falla del sistema, con su hora real.</p>
+          <label for="manual-placa">Placa</label>
+          <input id="manual-placa" name="placa" required maxlength="10" autocomplete="off">
+          <label for="manual-zona">Zona</label>
+          <select id="manual-zona" name="zona" required></select>
+          <label for="manual-operario">Operario que lo anotó</label>
+          <input id="manual-operario" name="operario" required maxlength="40">
+          <label for="manual-hora">Hora real de ingreso</label>
+          <input id="manual-hora" name="horaIngreso" type="datetime-local" required>
+          <button type="submit">Registrar carga manual</button>
+        </form>
+
+        <form id="form-restriccion" novalidate>
+          <h3>Lista de restricción</h3>
+          <p class="ayuda">Una placa restringida no puede ingresar hasta que se resuelva.</p>
+          <label for="restriccion-placa">Placa</label>
+          <input id="restriccion-placa" name="placa" required maxlength="10" autocomplete="off">
+          <label for="restriccion-motivo">Antecedente</label>
+          <input id="restriccion-motivo" name="motivo" required maxlength="200">
+          <button type="submit">Agregar a la lista</button>
+        </form>
+      </div>
+
+      <h3>Placas con restricción</h3>
+      <p id="restricciones-estado" class="estado"></p>
+      <div id="restricciones-contenedor"></div>
+
+      <h3>Vehículos abandonados</h3>
+      <p>Un vehículo con más de 72 horas adentro se marca como abandonado: sigue ocupando espacio, acumula la tarifa diaria y se deja constancia en la auditoría. El sistema no envía notificaciones a entidades externas.</p>
+      <p><button type="button" id="revisar-abandonados">Revisar vehículos abandonados</button></p>
+
+      <h3>Auditoría</h3>
+      <p><button type="button" id="actualizar-auditoria">Actualizar</button></p>
+      <p id="auditoria-estado" class="estado"></p>
+      <div id="auditoria-contenedor"></div>
+    </section>
+
+    <!-- Reportes -->
+    <section id="vista-reportes" hidden>
+      <h2 tabindex="-1">Reportes</h2>
+      <div id="reportes-contenedor"></div>
+    </section>
+
+  </main>
+
+  <footer class="pie">Programación Orientada a Objetos · IF2002 · Grupo 604 · IUE</footer>
+  <script src="app.js"></script>
+</body>
+</html>

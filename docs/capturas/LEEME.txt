@@ -1,0 +1,16 @@
+Guardar aquí las 9 capturas de pantalla del sistema en ejecución (una por pantalla),
+con exactamente estos nombres, para que el manual de usuario las muestre:
+
+  01-ocupacion.png          (Ocupación)
+  02-consulta.png           (Consulta de usuarios, con una consulta hecha, por ejemplo el documento 900111)
+  03-login.png              (Iniciar sesión)
+  04-ingreso-salida.png     (Ingreso y salida, con al menos un vehículo adentro)
+  05-usuarios-vehiculos.png (Usuarios y vehículos)
+  06-suscripciones.png      (Suscripciones, como administrador)
+  07-caja.png               (Caja, con un cierre hecho)
+  08-administracion.png     (Administración, como administrador)
+  09-reportes.png           (Reportes, con al menos un reporte generado)
+
+Para las pantallas de operario, cajero y administrador inicien sesión con las cuentas
+de demostración que están en el README.
+Pueden borrar este archivo después.

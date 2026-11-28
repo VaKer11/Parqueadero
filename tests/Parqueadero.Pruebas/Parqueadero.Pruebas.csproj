@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ParqueaderoZonasSuscripciones.Pruebas</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Parqueadero.Negocio\Parqueadero.Negocio.csproj" />
+    <ProjectReference Include="..\..\src\Parqueadero.Datos\Parqueadero.Datos.csproj" />
+  </ItemGroup>
+</Project>
